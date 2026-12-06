@@ -7,9 +7,10 @@ from datetime import datetime
 import threading
 from utils.summarizer import make_chunks
 from utils.load_file import load_file
-from utils.retreival import (summarize, beautify_answer, translate_to_arabic, cohere_llm)
+from utils.retreival import (summarize, beautify_answer, cohere_llm)
+from services.transalator import translate_to_arabic
 from utils.pdf_utils import get_pdf_response
-from utils.pdf_utils import create_pdf_wrapped, create_pdf_wrapped_ar
+from utils.pdf_utils import create_pdf_wrapped, create_pdf_wrapped_ar, FontNotFoundError
 from utils.vectorstore import index_documents
 
 router = APIRouter()
@@ -44,7 +45,11 @@ def summarize_file():
 def translate_summary(req: TranslateRequest):
     translated_text = translate_to_arabic(req.content, cohere_llm)
     pdf_filename = "summary_ar.pdf"
-    create_pdf_wrapped_ar(translated_text, pdf_filename)
+    try:
+        create_pdf_wrapped_ar(translated_text, pdf_filename)
+    except FontNotFoundError as e:
+        # Still return the translation; only the Arabic PDF is unavailable.
+        print(f"Arabic PDF not created: {e}")
     return TranslateResponse(translated_text=translated_text)
 
 @router.get("/download")

@@ -113,17 +113,6 @@ Context (from retrieved documents):
 Final Answer (well-structured, Markdown-styled):  
 """)
 
-translate_prompt = PromptTemplate.from_template("""
-    You are a professional translator.
-    Translate the following text from English to **Arabic**, keeping the same meaning, tone, and style.
-    If the text contains emojis, keep them.
-
-    English Text:
-    {raw_answer}
-
-    Arabic Translation:
-""")
-
 def get_relevant_chunks_with_scores(question, level="chunk", n_results=5):
     vs = get_vs()
     if level == "chunk":
@@ -185,7 +174,3 @@ def ask_with_level(query, llm):
 
     chain = answer_prompt | llm | StrOutputParser()
     return chain.invoke({"query": rewritten_query, "context": context})
-
-def translate_to_arabic(raw_answer, llm):
-    chain = translate_prompt | llm | StrOutputParser()
-    return chain.invoke({"raw_answer": raw_answer})

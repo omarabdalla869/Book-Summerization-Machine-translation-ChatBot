@@ -15,8 +15,25 @@ SUMMARY_DIR = "../summaries"
 os.makedirs(SUMMARY_DIR, exist_ok=True)
 
 
-FONT_PATH = os.path.join(os.path.dirname(__file__), "../../fonts/Amiri-Regular.ttf")
-pdfmetrics.registerFont(TTFont('Amiri', FONT_PATH))
+# Amiri is not shipped with the repository; see README.md for how to add it.
+DEFAULT_FONT_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "fonts", "Amiri-Regular.ttf")
+
+
+class FontNotFoundError(RuntimeError):
+    """Raised when the Arabic font needed for PDF export is not installed."""
+
+
+def register_arabic_font() -> None:
+    """Register the Arabic font on first use so a missing file does not stop the API."""
+    if "Amiri" in pdfmetrics.getRegisteredFontNames():
+        return
+    font_path = os.getenv("AMIRI_FONT_PATH") or DEFAULT_FONT_PATH
+    if not os.path.isfile(font_path):
+        raise FontNotFoundError(
+            f"Arabic font not found at {os.path.abspath(font_path)}. "
+            "Add Amiri-Regular.ttf there or set AMIRI_FONT_PATH."
+        )
+    pdfmetrics.registerFont(TTFont("Amiri", font_path))
 
 def create_pdf_wrapped_ar(text: str, filename: str) -> str:
     """
@@ -27,6 +44,9 @@ def create_pdf_wrapped_ar(text: str, filename: str) -> str:
     
     if os.path.exists(filepath):
         os.remove(filepath)
+
+    # After the removal above, so a failed export never leaves an older PDF behind.
+    register_arabic_font()
     
     doc = SimpleDocTemplate(filepath, pagesize=letter,
                             rightMargin=50, leftMargin=50,

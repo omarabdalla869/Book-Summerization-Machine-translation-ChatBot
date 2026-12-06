@@ -1,11 +1,15 @@
 import streamlit as st
 import requests
 import os
+from pathlib import Path
 # ======================
 # Config
 # ======================
 BACKEND_URL = "http://localhost:8000"  # adjust to your backend
-UPLOAD_DIR = r"D:\Courses\NLP_NTI\Final project\uploads"
+# Absolute path, because the backend reads uploaded files by the path sent to it.
+UPLOAD_DIR = os.path.abspath(
+    os.getenv("UPLOAD_DIR") or Path(__file__).resolve().parent.parent / "uploads"
+)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # ======================
@@ -305,7 +309,7 @@ elif st.session_state.page == "upload":
                     if st.button("Generate English PDF"):
                         st.session_state["pdf_en"] = download_pdf(lang="en")
 
-                    if "pdf_en" in st.session_state:
+                    if st.session_state.get("pdf_en"):
                         st.download_button(
                             "⬇️ Download English PDF",
                             st.session_state["pdf_en"],
@@ -319,7 +323,7 @@ elif st.session_state.page == "upload":
                     if st.button("Generate Arabic PDF"):
                         st.session_state["pdf_ar"] = download_pdf(lang="ar")
 
-                    if "pdf_ar" in st.session_state:
+                    if st.session_state.get("pdf_ar"):
                         st.download_button(
                             "⬇️ Download Arabic PDF",
                             st.session_state["pdf_ar"],
